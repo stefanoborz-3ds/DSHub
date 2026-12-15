@@ -466,7 +466,7 @@ grant update (app_name, class_name, school_name, school_year, registrations_open
               email_notifications_enabled, max_upload_mb) on public.class_settings to authenticated;
 
 -- profiles: l'email non è leggibile dai compagni; solo il nome è modificabile.
-grant select (id, full_name, role, status, email_verified, status_changed_at, created_at, updated_at)
+grant select (id, full_name, role, status, email_verified, status_reason, status_changed_at, created_at, updated_at)
   on public.profiles to authenticated;
 grant update (full_name) on public.profiles to authenticated;
 

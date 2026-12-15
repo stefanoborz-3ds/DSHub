@@ -1,0 +1,42 @@
+# Controlli automatici: tipi, lint, test unitari e test di sicurezza del database (RLS)
+name: CI
+
+on:
+  push:
+    branches-ignore: [main] # su main i controlli girano dentro il workflow di deploy
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Controllo dei tipi
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Test unitari
+        run: npm test
+      - name: Test del database (migrazioni + RLS)
+        run: npm run test:db

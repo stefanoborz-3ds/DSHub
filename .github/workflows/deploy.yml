@@ -1,0 +1,80 @@
+# Pubblica l'app su GitHub Pages a ogni push su main (dopo che i controlli sono passati).
+#
+# Configurazione richiesta nel repository (Settings → Secrets and variables → Actions → Variables):
+#   VITE_SUPABASE_URL              es. https://abcd1234.supabase.co
+#   VITE_SUPABASE_PUBLISHABLE_KEY  chiave "publishable" (o "anon"): è pubblica per natura, la sicurezza è nelle policy RLS
+#   VITE_VAPID_PUBLIC_KEY          chiave pubblica VAPID per le notifiche push (facoltativa)
+#   VITE_BASE_PATH                 facoltativa: solo con un dominio personalizzato (usa "/")
+# e in Settings → Pages: Source = "GitHub Actions".
+# NON inserire qui la service role key né altri segreti: finirebbero nel codice pubblicato.
+name: Deploy su GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Percorso base
+        id: base
+        run: |
+          if [ -n "${{ vars.VITE_BASE_PATH }}" ]; then
+            echo "path=${{ vars.VITE_BASE_PATH }}" >> "$GITHUB_OUTPUT"
+          elif [[ "${{ github.event.repository.name }}" == *.github.io ]]; then
+            echo "path=/" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=/${{ github.event.repository.name }}/" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Verifica configurazione
+        run: |
+          if [ -z "${{ vars.VITE_SUPABASE_URL }}" ] || [ -z "${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}" ]; then
+            echo "::warning::VITE_SUPABASE_URL o VITE_SUPABASE_PUBLISHABLE_KEY non impostate: l'app mostrerà la pagina 'Configurazione mancante'. Vedi docs/SETUP.md."
+          fi
+          if [ -z "${{ vars.VITE_VAPID_PUBLIC_KEY }}" ]; then
+            echo "::notice::VITE_VAPID_PUBLIC_KEY non impostata: le notifiche push non saranno attivabili."
+          fi
+      - name: Build
+        run: npm run build
+        env:
+          VITE_BASE_PATH: ${{ steps.base.outputs.path }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY }}
+          VITE_APP_NAME: ${{ vars.VITE_APP_NAME }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

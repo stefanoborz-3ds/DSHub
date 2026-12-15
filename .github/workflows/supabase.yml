@@ -1,0 +1,46 @@
+# (Facoltativo) Applica le migrazioni e pubblica le Edge Functions su Supabase, avviato a mano.
+#
+# Segreti richiesti (Settings → Secrets and variables → Actions → Secrets):
+#   SUPABASE_ACCESS_TOKEN   token personale da https://supabase.com/dashboard/account/tokens
+#   SUPABASE_DB_PASSWORD    password del database del progetto
+# Variabile richiesta (Variables):
+#   SUPABASE_PROJECT_REF    l'identificativo del progetto (es. abcd1234)
+# I segreti delle funzioni (VAPID, DISPATCH_SECRET, email…) si impostano una volta con
+# `supabase secrets set` o dalla dashboard: vedi docs/SETUP.md.
+name: Supabase (migrazioni e funzioni)
+
+on:
+  workflow_dispatch:
+    inputs:
+      migrations:
+        description: 'Applica le migrazioni del database'
+        type: boolean
+        default: true
+      functions:
+        description: 'Pubblica le Edge Functions'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase link --project-ref "$PROJECT_REF"
+      - if: inputs.migrations
+        run: supabase db push --password "$SUPABASE_DB_PASSWORD"
+      - if: inputs.functions
+        run: |
+          supabase functions deploy dispatch-notifications --project-ref "$PROJECT_REF" --no-verify-jwt
+          supabase functions deploy admin-users --project-ref "$PROJECT_REF" --no-verify-jwt

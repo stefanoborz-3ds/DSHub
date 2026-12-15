@@ -1,0 +1,20 @@
+# Configurazione per la Supabase CLI (sviluppo locale e deploy delle funzioni).
+# Il progetto di produzione si configura dalla dashboard: vedi docs/SETUP.md.
+project_id = "agenda-classe"
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/auth/callback", "http://localhost:5173/reimposta-password"]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+secure_password_change = true
+
+# Le funzioni verificano autonomamente l'identità (JWT utente o segreto del cron).
+[functions.dispatch-notifications]
+verify_jwt = false
+
+[functions.admin-users]
+verify_jwt = false

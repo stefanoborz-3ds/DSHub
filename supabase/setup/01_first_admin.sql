@@ -1,0 +1,16 @@
+-- =============================================================================
+-- INIZIALIZZAZIONE DEL PRIMO AMMINISTRATORE
+-- -----------------------------------------------------------------------------
+-- 1. Registrati normalmente dall'app con la TUA email e verifica l'indirizzo
+--    cliccando il link ricevuto.
+-- 2. Apri Supabase → SQL Editor, sostituisci l'email qui sotto ed esegui.
+--
+-- Sicurezza:
+--   * la funzione è eseguibile solo dal ruolo "postgres" (SQL Editor della
+--     dashboard): né il browser né le Edge Functions possono invocarla;
+--   * funziona soltanto se NON esiste ancora alcun amministratore;
+--   * l'operazione viene registrata in audit_logs.
+-- Gli altri rappresentanti/amministratori si nominano poi dall'app
+-- (Amministrazione → Utenti).
+-- =============================================================================
+select public.bootstrap_first_admin('tua.email@esempio.it');

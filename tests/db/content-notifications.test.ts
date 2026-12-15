@@ -146,7 +146,7 @@ describe('notifiche', () => {
 
   it('fuori dalla fascia oraria l\'invio viene posticipato', async () => {
     await asSuper(async (q) => {
-      const [r] = await q(`select
+      const [r] = await q<Record<'late' | 'early' | 'inside' | 'overnight', string>>(`select
         public.next_delivery_time('07:00', '22:00', '2026-03-10 23:30:00+01') as late,
         public.next_delivery_time('07:00', '22:00', '2026-03-10 05:00:00+01') as early,
         public.next_delivery_time('07:00', '22:00', '2026-03-10 12:00:00+01') as inside,
@@ -171,7 +171,7 @@ describe('notifiche', () => {
       await expectError(q(`select * from public.announcement_read_stats($1)`, [ann.id]), /Permesso negato/);
     });
     await asUser(cls.rep.id, async (q) => {
-      const [s] = await q(`select * from public.announcement_read_stats($1)`, [ann.id]);
+      const [s] = await q<{ read_count: number; unread_count: number; total: number }>(`select * from public.announcement_read_stats($1)`, [ann.id]);
       expect(s.read_count).toBe(1);
       expect(s.read_count + s.unread_count).toBe(s.total);
       const readers = await q(`select user_id, read_at from public.announcement_readers($1)`, [ann.id]);
