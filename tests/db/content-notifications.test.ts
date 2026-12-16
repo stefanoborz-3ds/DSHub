@@ -187,7 +187,7 @@ describe('notifiche', () => {
       await expectError(q(`update public.notifications set title = 'x' where id = $1`, [mine[0].id]), /permission denied/);
       await expectError(q(`update public.notifications set push_status = 'sent' where id = $1`, [mine[0].id]), /permission denied/);
       await q(`select public.mark_all_notifications_read()`);
-      expect(await q(`select id from public.notifications where read_at is null`)).toHaveLength(0);
+      expect(await q(`select id, kind, title, in_app, created_at, read_at from public.notifications where read_at is null`)).toEqual([]);
     });
   });
 
