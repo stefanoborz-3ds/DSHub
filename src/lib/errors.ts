@@ -12,6 +12,8 @@ const RULES: Array<[RegExp, string]> = [
   [/rate limit|too many requests|over_email_send_rate_limit|for security purposes, you can only request/i,
     'Troppi tentativi ravvicinati. Attendi qualche minuto e riprova.'],
   [/database error saving new user/i, 'Registrazione non riuscita: le iscrizioni potrebbero essere chiuse. Contatta un rappresentante.'],
+  [/error sending (confirmation|recovery|magic ?link|email)|sending .*email|smtp/i,
+    "Non è stato possibile inviare l'email di conferma: l'invio delle email non è configurato correttamente o il limite è stato raggiunto. Avvisa un amministratore."],
   [/signups? not allowed|signup is disabled/i, 'Le registrazioni sono disabilitate.'],
   [/user is banned|banned/i, 'Questo account è stato sospeso.'],
   [/jwt expired|invalid jwt|refresh token/i, 'La sessione è scaduta: accedi di nuovo.'],
@@ -43,4 +45,12 @@ export function errorMessage(error: unknown, fallback = 'Si è verificato un err
   if (APP_ERROR_CODES.has(code)) return raw;
   for (const [re, msg] of RULES) if (re.test(raw)) return msg;
   return fallback;
+}
+
+/** Dettaglio tecnico (messaggio/codice originale) da mostrare dove serve a diagnosticare problemi di configurazione. */
+export function technicalDetail(error: unknown): string {
+  if (!error || typeof error !== 'object') return '';
+  const e = error as { message?: unknown; code?: unknown; status?: unknown };
+  const parts = [e.status ? `HTTP ${String(e.status)}` : '', e.code ? String(e.code) : '', e.message ? String(e.message) : ''].filter(Boolean);
+  return parts.join(' · ').slice(0, 240);
 }

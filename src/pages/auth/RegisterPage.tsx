@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { MailCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { errorMessage } from '@/lib/errors';
+import { errorMessage, technicalDetail } from '@/lib/errors';
 import { fieldErrors, registerSchema } from '@/lib/validation';
 import { appUrl } from '@/config';
 import { useClassSettings } from '@/api/settings';
@@ -42,7 +42,8 @@ export function RegisterPage() {
     });
     setLoading(false);
     if (error) {
-      setServerError(errorMessage(error));
+      const detail = technicalDetail(error);
+      setServerError(detail ? `${errorMessage(error)} (Dettaglio: ${detail})` : errorMessage(error));
       return;
     }
     setSentTo(parsed.data.email);
