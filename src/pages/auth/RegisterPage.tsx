@@ -31,7 +31,7 @@ export function RegisterPage() {
     }
     setErrors({});
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
@@ -46,6 +46,8 @@ export function RegisterPage() {
       setServerError(detail ? `${errorMessage(error)} (Dettaglio: ${detail})` : errorMessage(error));
       return;
     }
+    // Se Supabase non richiede la conferma email la sessione è già attiva: l'app passa da sola alla schermata di attesa
+    if (data.session) return;
     setSentTo(parsed.data.email);
   }
 
