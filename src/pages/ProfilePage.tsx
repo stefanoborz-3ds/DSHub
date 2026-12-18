@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
-import { Download, LogOut, Monitor, Moon, Sun } from 'lucide-react';
+import { Camera, Download, LogOut, Monitor, Moon, Sun, Trash2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth, useProfile } from '@/hooks/useAuth';
 import { useTheme, type ThemePreference } from '@/hooks/useTheme';
@@ -17,7 +18,10 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
-import { Avatar } from '@/components/layout/AppShell';
+import { Avatar } from '@/components/Avatar';
+import { removeOwnAvatar, uploadOwnAvatar } from '@/api/avatars';
+import { resizeToAvatar } from '@/lib/avatar';
+import { Alert } from '@/components/ui/Feedback';
 import { NotificationSettings } from './profile/NotificationSettings';
 
 type Section = 'profilo' | 'notifiche' | 'aspetto';
@@ -26,6 +30,45 @@ function ProfileSection() {
   const profile = useProfile();
   const { session, refreshProfile, signOut } = useAuth();
   const toast = useToast();
+  const qc = useQueryClient();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [photoBusy, setPhotoBusy] = useState<'upload' | 'remove' | null>(null);
+
+  async function afterPhotoChange() {
+    await refreshProfile();
+    qc.invalidateQueries({ queryKey: ['class-members'] });
+  }
+
+  async function onPickPhoto(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoBusy('upload');
+    try {
+      const image = await resizeToAvatar(file);
+      await uploadOwnAvatar(profile.id, image, profile.avatar_path);
+      await afterPhotoChange();
+      toast.success('Foto profilo aggiornata');
+    } catch (err) {
+      toast.error(err instanceof Error && !/permission|row-level|violates/i.test(err.message) ? err.message : err);
+    } finally {
+      setPhotoBusy(null);
+    }
+  }
+
+  async function onRemovePhoto() {
+    if (!profile.avatar_path) return;
+    setPhotoBusy('remove');
+    try {
+      await removeOwnAvatar(profile.id, profile.avatar_path);
+      await afterPhotoChange();
+      toast.success('Foto rimossa');
+    } catch (err) {
+      toast.error(err);
+    } finally {
+      setPhotoBusy(null);
+    }
+  }
   const [name, setName] = useState(profile.full_name);
   const [nameError, setNameError] = useState<string>();
   const [savingName, setSavingName] = useState(false);
@@ -68,15 +111,36 @@ function ProfileSection() {
 
   return (
     <div className="space-y-6">
-      <Card className="flex items-center gap-4 p-5">
-        <Avatar name={profile.full_name} className="size-14 text-lg" />
-        <div className="min-w-0">
-          <p className="truncate text-lg font-semibold text-zinc-900 dark:text-white">{profile.full_name}</p>
-          <p className="truncate text-sm text-zinc-500">{session?.user.email}</p>
-          <p className="mt-1 text-xs text-zinc-400">
-            {ROLE_LABELS[profile.role]} · membro dal {formatDate(profile.created_at)}
-          </p>
+      <Card className="p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <Avatar name={profile.full_name} path={profile.avatar_path} className="size-20 text-2xl" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-lg font-semibold text-zinc-900 dark:text-white">{profile.full_name}</p>
+            <p className="truncate text-sm text-zinc-500">{session?.user.email}</p>
+            <p className="mt-1 text-xs text-zinc-400">
+              {ROLE_LABELS[profile.role]} · membro dal {formatDate(profile.created_at)}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <input ref={fileInput} type="file" accept="image/*" className="sr-only" aria-label="Scegli una foto profilo" onChange={onPickPhoto} />
+              <Button size="sm" variant="secondary" icon={<Camera className="size-4" />} loading={photoBusy === 'upload'}
+                disabled={profile.avatar_blocked || photoBusy !== null} onClick={() => fileInput.current?.click()}>
+                {profile.avatar_path ? 'Cambia foto' : 'Carica una foto'}
+              </Button>
+              {profile.avatar_path && (
+                <Button size="sm" variant="ghost" icon={<Trash2 className="size-4" />} loading={photoBusy === 'remove'}
+                  disabled={photoBusy !== null} onClick={onRemovePhoto}>
+                  Rimuovi foto
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
+        {profile.avatar_blocked && (
+          <Alert tone="warning" className="mt-4">
+            Un rappresentante ha disattivato il caricamento della foto profilo per il tuo account. Se pensi sia un errore, parlane con lui.
+          </Alert>
+        )}
+        <p className="mt-3 text-xs text-zinc-400">La foto è visibile ai compagni di classe e viene ritagliata in quadrato e ridimensionata.</p>
       </Card>
 
       <Card>

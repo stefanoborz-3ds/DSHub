@@ -17,6 +17,7 @@ Per questo **nessuna regola di accesso dipende dall'interfaccia**: tutte sono ap
 | Voti doppi o manipolati | Vincoli univoci, voto tramite `cast_vote` con lock, contatori aggiornati solo da trigger e non modificabili dal client |
 | Falsificazione dell'autore | `created_by`/`updated_by`/`uploaded_by` sono impostati dai trigger con `auth.uid()` |
 | Upload pericolosi | Bucket **privato**, tipi MIME consentiti e dimensione massima sia nel bucket sia nella tabella `files`; nomi file normalizzati; percorso validato da regex; download solo con URL firmati di 5 minuti |
+| Foto profilo | Bucket privato `avatars` (JPEG/PNG/WebP, max 2 MB), URL firmati di 1 ora, scrittura solo nella propria cartella e solo da utenti approvati e non bloccati. I rappresentanti rimuovono/bloccano le foto degli studenti, solo gli amministratori quelle di rappresentanti e amministratori; ogni azione è nel registro |
 | Notifiche false | Le notifiche sono create solo da trigger/funzioni; il client può solo segnarle come lette. Le notifiche di prova sono limitate (3 al minuto) |
 | Manomissione del registro | `audit_logs` non ha permessi di scrittura per gli utenti; è popolato da trigger `SECURITY DEFINER` |
 | Funzioni SQL esposte | Il permesso EXECUTE predefinito è revocato per tutte le funzioni; viene concesso solo a quelle pensate per il client. Tutte le funzioni `SECURITY DEFINER` hanno `search_path` vuoto |

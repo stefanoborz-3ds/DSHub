@@ -20,6 +20,7 @@ comunicazioni, sondaggi e materiali didattici, con notifiche push/email e aggior
 | Sondaggi | Scelta singola o multipla, chiusura programmata, voto anonimo, risultati in tempo reale, nessun voto doppio |
 | Materiali | Upload su storage privato, anteprima PDF e immagini, ricerca, filtri, ordinamento, link firmati temporanei |
 | Notifiche | In-app, push (Web Push/VAPID) ed email; preferenze per categoria, promemoria (15 min → 7 giorni), fascia oraria; le urgenti arrivano sempre |
+| Classe e foto | Elenco dei compagni con foto profilo (bucket privato, immagini ridimensionate nel browser); rappresentanti e amministratori possono rimuovere una foto e bloccarne il caricamento, con registro attività |
 | Ricerca | Ricerca globale con filtri per tipo, materia e date |
 | Amministrazione | Approvazione utenti, ruoli, sospensioni, materie, impostazioni della classe, registro attività immutabile |
 | Interfaccia | Tema chiaro/scuro, responsive con navigazione mobile a schede, skeleton, toast, stati vuoti, accessibilità da tastiera |

@@ -16,7 +16,7 @@ import { Field, Input, Select, Textarea } from '@/components/ui/Field';
 import { Alert, EmptyState, ErrorState, SkeletonList } from '@/components/ui/Feedback';
 import { ConfirmDialog, Modal } from '@/components/ui/Modal';
 import { Segmented } from '@/components/ui/Segmented';
-import { Avatar } from '@/components/layout/AppShell';
+import { Avatar } from '@/components/Avatar';
 
 type Tab = 'pending' | 'approved' | 'other';
 

@@ -30,6 +30,7 @@ const MaterialsPage = lazy(() => import('@/pages/MaterialsPage'));
 const SearchPage = lazy(() => import('@/pages/SearchPage'));
 const NotificationsPage = lazy(() => import('@/pages/NotificationsPage'));
 const ProfilePage = lazy(() => import('@/pages/ProfilePage'));
+const ClassPage = lazy(() => import('@/pages/ClassPage'));
 const UsersPage = lazy(() => import('@/pages/admin/UsersPage'));
 const SubjectsPage = lazy(() => import('@/pages/admin/SubjectsPage'));
 const AuditLogPage = lazy(() => import('@/pages/admin/AuditLogPage'));
@@ -95,6 +96,7 @@ export default function App() {
                         <Route path="sondaggi" element={<Lazy><PollsPage /></Lazy>} />
                         <Route path="sondaggi/:id" element={<Lazy><PollDetailPage /></Lazy>} />
                         <Route path="materiali" element={<Lazy><MaterialsPage /></Lazy>} />
+                        <Route path="classe" element={<Lazy><ClassPage /></Lazy>} />
                         <Route path="cerca" element={<Lazy><SearchPage /></Lazy>} />
                         <Route path="notifiche" element={<Lazy><NotificationsPage /></Lazy>} />
                         <Route path="profilo" element={<Lazy><ProfilePage /></Lazy>} />

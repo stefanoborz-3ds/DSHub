@@ -8,29 +8,10 @@ import { useUnreadCount } from '@/api/notifications';
 import { useAnnouncements, useMyReads } from '@/api/announcements';
 import { can, ROLE_LABELS } from '@/lib/permissions';
 import { cn } from '@/lib/cn';
+import { Avatar } from '@/components/Avatar';
 import { config } from '@/config';
 import { ADMIN_NAV, MAIN_NAV, MOBILE_TABS, SECONDARY_NAV, type NavItem } from './navigation';
 import { useRealtimeSync, type RealtimeStatus } from './useRealtimeSync';
-
-export function Avatar({ name, className }: { name: string; className?: string }) {
-  const initials = name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join('');
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-xs font-semibold text-white',
-        className,
-      )}
-    >
-      {initials || '?'}
-    </span>
-  );
-}
 
 function SideLink({ item, badge }: { item: NavItem; badge?: number }) {
   const Icon = item.icon;
@@ -168,7 +149,7 @@ export function AppShell() {
         <div className="space-y-3 border-t border-zinc-200/80 p-3 dark:border-zinc-800">
           <LiveIndicator status={online ? realtime : 'offline'} />
           <div className="flex items-center gap-3 rounded-xl px-2 py-1.5">
-            <Avatar name={profile.full_name} />
+            <Avatar name={profile.full_name} path={profile.avatar_path} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{profile.full_name}</p>
               <p className="truncate text-xs text-zinc-500">{ROLE_LABELS[profile.role]}</p>
@@ -226,7 +207,7 @@ export function AppShell() {
               )}
             </Link>
             <Link to="/profilo" className="ml-1 lg:hidden" aria-label="Profilo">
-              <Avatar name={profile.full_name} className="size-8" />
+              <Avatar name={profile.full_name} path={profile.avatar_path} className="size-8" />
             </Link>
           </div>
         </div>

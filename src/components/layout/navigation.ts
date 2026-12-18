@@ -31,6 +31,7 @@ export const MAIN_NAV: NavItem[] = [
   { to: '/comunicazioni', label: 'Comunicazioni', icon: Megaphone },
   { to: '/sondaggi', label: 'Sondaggi', icon: BarChart3 },
   { to: '/materiali', label: 'Materiali', icon: FolderOpen },
+  { to: '/classe', label: 'Classe', icon: Users },
 ];
 
 export const SECONDARY_NAV: NavItem[] = [

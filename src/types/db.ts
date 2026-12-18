@@ -19,9 +19,14 @@ export interface Profile {
   email_verified: boolean;
   status_reason: string | null;
   status_changed_at: string | null;
+  avatar_path: string | null;
+  avatar_blocked: boolean;
   created_at: string;
   updated_at: string;
 }
+
+/** Compagno di classe, come mostrato nella pagina "Classe". */
+export type ClassMember = Pick<Profile, 'id' | 'full_name' | 'role' | 'avatar_path' | 'avatar_blocked' | 'created_at'>;
 
 export interface MemberRow {
   id: string;

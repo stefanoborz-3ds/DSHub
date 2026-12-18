@@ -28,6 +28,7 @@ Hai due possibilità.
 3. `supabase/migrations/20260101000003_notifications.sql`
 4. `supabase/migrations/20260101000004_features.sql`
 5. `supabase/migrations/20260101000005_storage_realtime_privileges.sql`
+6. `supabase/migrations/20260101000006_avatars.sql` (foto profilo)
 
 **B. Con la Supabase CLI**:
 ```bash
@@ -167,7 +168,7 @@ Avvialo da **Actions → Supabase (migrazioni e funzioni) → Run workflow**.
 
 ## 10. Checklist finale
 
-- [ ] Migrazioni applicate (5 file) e nessun errore
+- [ ] Migrazioni applicate (6 file) e nessun errore
 - [ ] Conferma email attiva, Site URL e Redirect URLs corretti, SMTP personalizzato configurato
 - [ ] Primo amministratore impostato
 - [ ] Secrets delle funzioni impostati e funzioni pubblicate

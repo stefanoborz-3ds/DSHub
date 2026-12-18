@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { Profile } from '@/types/db';
 
-export const PROFILE_COLUMNS = 'id, full_name, role, status, email_verified, status_reason, status_changed_at, created_at, updated_at';
+export const PROFILE_COLUMNS = 'id, full_name, role, status, email_verified, status_reason, status_changed_at, avatar_path, avatar_blocked, created_at, updated_at';
 
 interface AuthState {
   session: Session | null;
