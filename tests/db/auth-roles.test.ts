@@ -1,6 +1,7 @@
 /**
  * Registrazione, approvazione, ruoli e protezione dei profili.
  */
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { asAnon, asService, asSuper, asUser, closePool, confirmEmail, createClass, expectError, signUp } from './helpers';
 
@@ -229,5 +230,28 @@ describe('accesso anonimo', () => {
       await expectError(q(`select id from public.assignments`), /permission denied/);
       await expectError(q(`select public.is_approved()`), /permission denied/);
     });
+  });
+});
+
+describe('eliminazione account', () => {
+  it('un account attivo con contenuti si elimina senza bloccarsi e i contenuti restano senza autore', async () => {
+    const c = await createClass();
+    const [a] = await asUser(c.rep.id, (q) =>
+      q<{ id: string }>(`insert into public.assignments (title, due_at, created_by) values ('Da tenere', now() + interval '2 days', $1) returning id`, [c.rep.id]),
+    );
+    const filePath = `${randomUUID()}/appunti.pdf`;
+    await asSuper(async (q) => {
+      await q(`insert into storage.objects (bucket_id, name, owner) values ('class-files', $1, $2)`, [filePath, c.rep.id]);
+      await q(
+        `insert into public.files (name, category, storage_path, mime_type, size_bytes, uploaded_by)
+         values ('Appunti', 'notes', $1, 'application/pdf', 10, $2)`,
+        [filePath, c.rep.id],
+      );
+    });
+    await asSuper((q) => q(`delete from auth.users where id = $1`, [c.rep.id]));
+    const rows = await asSuper((q) => q<{ created_by: string | null }>(`select created_by from public.assignments where id = $1`, [a.id]));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].created_by).toBeNull();
+    expect(await asSuper((q) => q(`select 1 from public.profiles where id = $1`, [c.rep.id]))).toHaveLength(0);
   });
 });

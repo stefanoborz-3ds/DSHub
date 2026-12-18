@@ -63,6 +63,9 @@ Deno.serve(async (req) => {
       if (target.role === 'admin') {
         return json({ error: 'Rimuovi prima il ruolo di amministratore' }, 400);
       }
+      // Rimuove la foto profilo dallo storage (non è collegata da foreign key)
+      const { data: prof } = await admin.from('profiles').select('avatar_path').eq('id', userId).maybeSingle();
+      if (prof?.avatar_path) await admin.storage.from('avatars').remove([prof.avatar_path]);
       // I contenuti creati restano (autore impostato a NULL dalle foreign key)
       const { error } = await admin.auth.admin.deleteUser(userId);
       if (error) return json({ error: error.message }, 500);

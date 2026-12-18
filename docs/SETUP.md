@@ -30,6 +30,7 @@ Hai due possibilità.
 5. `supabase/migrations/20260101000005_storage_realtime_privileges.sql`
 6. `supabase/migrations/20260101000006_avatars.sql` (foto profilo)
 7. `supabase/migrations/20260101000007_student_uploads.sql` (materiali caricati da tutti)
+8. `supabase/migrations/20260101000008_delete_accounts.sql` (eliminazione degli account)
 
 **B. Con la Supabase CLI**:
 ```bash

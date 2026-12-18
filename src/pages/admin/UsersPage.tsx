@@ -204,8 +204,10 @@ export default function UsersPage() {
                       Riattiva
                     </Button>
                   )}
-                  {isAdmin && !self && m.role !== 'admin' && m.status !== 'approved' && (
-                    <Button size="sm" variant="ghost" className="text-red-600" aria-label={`Elimina account di ${m.full_name}`} icon={<Trash2 className="size-4" />} disabled={loading} onClick={() => setToDelete(m)} />
+                  {isAdmin && !self && m.role !== 'admin' && (
+                    <Button size="sm" variant="ghost" className="text-red-600" aria-label={`Elimina account di ${m.full_name}`} icon={<Trash2 className="size-4" />} disabled={loading} onClick={() => setToDelete(m)}>
+                      Elimina
+                    </Button>
                   )}
                 </div>
               </div>
@@ -239,7 +241,7 @@ export default function UsersPage() {
         title="Eliminare l'account?"
         confirmLabel="Elimina definitivamente"
         loading={toDelete !== null && busy === toDelete.id}
-        message={<>L'account di <strong>{toDelete?.full_name}</strong> ({toDelete?.email}) verrà eliminato insieme ai suoi dati personali (completamenti, voti, notifiche). I contenuti pubblicati restano senza autore. L'operazione non è reversibile.</>}
+        message={<>L'account di <strong>{toDelete?.full_name}</strong> ({toDelete?.email}) verrà eliminato insieme ai suoi dati personali (foto profilo, completamenti, voti, notifiche). I contenuti pubblicati restano senza autore. Chi vuole solo bloccare temporaneamente l'accesso può usare "Sospendi". L'operazione non è reversibile.</>}
         onConfirm={async () => {
           if (!toDelete) return;
           const m = toDelete;
