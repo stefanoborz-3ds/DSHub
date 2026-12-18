@@ -31,6 +31,7 @@ Hai due possibilità.
 6. `supabase/migrations/20260101000006_avatars.sql` (foto profilo)
 7. `supabase/migrations/20260101000007_student_uploads.sql` (materiali caricati da tutti)
 8. `supabase/migrations/20260101000008_delete_accounts.sql` (eliminazione degli account)
+9. `supabase/migrations/20260101000009_service_role_privileges.sql` (permessi delle Edge Functions)
 
 **B. Con la Supabase CLI**:
 ```bash
