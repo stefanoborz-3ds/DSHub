@@ -66,7 +66,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
   const widths = { sm: 'sm:max-w-md', md: 'sm:max-w-lg', lg: 'sm:max-w-2xl', xl: 'sm:max-w-4xl' };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="presentation">
+    <div className="fixed inset-0 z-50 flex items-start justify-center sm:items-center sm:p-4" role="presentation">
       <div className="absolute inset-0 animate-fade-in bg-zinc-950/40 backdrop-blur-[2px]" onClick={() => !busy && onClose()} />
       <div
         ref={panel}
@@ -75,8 +75,8 @@ export function Modal({ open, onClose, title, description, children, footer, siz
         aria-labelledby="modal-title"
         tabIndex={-1}
         className={cn(
-          'relative flex max-h-[92dvh] w-full animate-slide-up flex-col overflow-hidden bg-white shadow-xl outline-none dark:bg-zinc-900',
-          'rounded-t-3xl sm:rounded-2xl sm:ring-1 sm:ring-zinc-200 sm:dark:ring-zinc-800',
+          'relative flex max-h-[88dvh] w-full animate-slide-up flex-col overflow-hidden bg-white shadow-xl outline-none dark:bg-zinc-900',
+          'rounded-b-3xl pt-safe sm:rounded-2xl sm:ring-1 sm:ring-zinc-200 sm:dark:ring-zinc-800',
           widths[size],
         )}
       >

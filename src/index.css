@@ -35,9 +35,21 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    overflow-x: clip;
+  }
+  /* Su iPhone i campi sotto i 16 px fanno ingrandire la pagina al tocco e non tornano indietro */
+  @media (max-width: 1023px) {
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
   body {
+    overflow-x: clip;
+    overscroll-behavior-y: none;
     @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
     font-feature-settings: 'cv11', 'ss01';
   }

@@ -27,16 +27,25 @@ export async function setUserStatus(id: string, status: Extract<AccountStatus, '
   unwrap(await supabase.rpc('set_user_status', { p_user: id, p_status: status, p_reason: reason || null }));
 }
 
+/** Errore con messaggio già in italiano, mostrato così com'è dall'interfaccia. */
+const appError = (message: string) => Object.assign(new Error(message), { code: 'P0001' });
+
 async function invokeAdmin(action: 'sync_ban' | 'delete_user', userId: string) {
   const { data, error } = await supabase.functions.invoke('admin-users', { body: { action, user_id: userId } });
   if (error) {
-    // Messaggio restituito dalla funzione, se presente
     const ctx = (error as { context?: Response }).context;
     if (ctx && typeof ctx.json === 'function') {
+      // La funzione ha risposto con un errore: mostro il suo messaggio (o almeno il codice HTTP)
       const body = await ctx.json().catch(() => null);
-      if (body?.error) throw new Error(body.error);
+      if (body?.error) throw appError(body.error);
+      if (ctx.status === 404) {
+        throw appError('La funzione "admin-users" non è pubblicata su Supabase (HTTP 404): pubblicala come indicato in docs/SETUP.md.');
+      }
+      throw appError(`La funzione "admin-users" ha risposto con un errore (HTTP ${ctx.status}). Controlla i log in Supabase → Edge Functions → admin-users.`);
     }
-    throw error;
+    throw appError(
+      'Impossibile contattare la funzione "admin-users": probabilmente non è ancora pubblicata su Supabase (vedi docs/SETUP.md, sezione Edge Functions).',
+    );
   }
   return data;
 }

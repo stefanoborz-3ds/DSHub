@@ -76,7 +76,7 @@ export function DetailLayout({
       <div className="flex items-start justify-between gap-2">
         {back}
         {canManage && (
-          <div className="flex gap-1">
+          <div className="flex flex-wrap justify-end gap-1">
             {onEdit && (
               <Button variant="secondary" size="sm" icon={<Pencil className="size-4" />} onClick={onEdit}>
                 Modifica
