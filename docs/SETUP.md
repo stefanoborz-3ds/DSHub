@@ -29,6 +29,7 @@ Hai due possibilità.
 4. `supabase/migrations/20260101000004_features.sql`
 5. `supabase/migrations/20260101000005_storage_realtime_privileges.sql`
 6. `supabase/migrations/20260101000006_avatars.sql` (foto profilo)
+7. `supabase/migrations/20260101000007_student_uploads.sql` (materiali caricati da tutti)
 
 **B. Con la Supabase CLI**:
 ```bash
@@ -168,7 +169,7 @@ Avvialo da **Actions → Supabase (migrazioni e funzioni) → Run workflow**.
 
 ## 10. Checklist finale
 
-- [ ] Migrazioni applicate (6 file) e nessun errore
+- [ ] Migrazioni applicate (7 file) e nessun errore
 - [ ] Conferma email attiva, Site URL e Redirect URLs corretti, SMTP personalizzato configurato
 - [ ] Primo amministratore impostato
 - [ ] Secrets delle funzioni impostati e funzioni pubblicate

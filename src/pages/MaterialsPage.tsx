@@ -46,8 +46,8 @@ export default function MaterialsPage() {
     <div className="animate-fade-in">
       <PageHeader
         title="Materiali"
-        description="Appunti, esercizi e documenti condivisi. I link di download sono temporanei e riservati alla classe."
-        actions={canManage && <Button icon={<Upload className="size-4" />} onClick={() => setUpload(true)}>Carica file</Button>}
+        description="Appunti, esercizi e documenti condivisi da tutta la classe. I link di download sono temporanei e riservati alla classe."
+        actions={<Button icon={<Upload className="size-4" />} onClick={() => setUpload(true)}>Carica file</Button>}
       />
       <div className="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
         <label className="relative">
@@ -82,19 +82,19 @@ export default function MaterialsPage() {
           <EmptyState
             icon={<FolderOpen className="size-5" />}
             title={data?.length ? 'Nessun file corrisponde ai filtri' : 'Ancora nessun materiale'}
-            description={canManage && !data?.length ? 'Carica il primo file per la classe.' : undefined}
+            description={!data?.length ? 'Carica il primo appunto per la classe.' : undefined}
           />
         ) : (
           <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {list.map((f) => (
-              <FileRow key={f.id} file={f} canDelete={canManage} onPreview={setPreview} />
+              <FileRow key={f.id} file={f} canDelete={canManage || f.uploaded_by === profile.id} onPreview={setPreview} />
             ))}
           </ul>
         )}
       </Card>
       <p className="mt-3 text-xs text-zinc-500">{list.length} file</p>
       <FilePreviewModal file={preview} onClose={() => setPreview(null)} />
-      {canManage && <FileUploadModal open={upload} onClose={() => setUpload(false)} />}
+      <FileUploadModal open={upload} onClose={() => setUpload(false)} />
     </div>
   );
 }

@@ -18,7 +18,7 @@ comunicazioni, sondaggi e materiali didattici, con notifiche push/email e aggior
 | Compiti | Compiti, verifiche e interrogazioni con materia, priorità e allegati; completamento personale e privato (annullabile) con riepilogo |
 | Comunicazioni | Normali, importanti e urgenti; conferma di lettura; statistiche lette/non lette per i rappresentanti |
 | Sondaggi | Scelta singola o multipla, chiusura programmata, voto anonimo, risultati in tempo reale, nessun voto doppio |
-| Materiali | Upload su storage privato, anteprima PDF e immagini, ricerca, filtri, ordinamento, link firmati temporanei |
+| Materiali | Upload di tutti gli utenti approvati (i rappresentanti possono rimuovere i materiali non idonei) su storage privato, anteprima PDF e immagini, ricerca, filtri, ordinamento, link firmati temporanei |
 | Notifiche | In-app, push (Web Push/VAPID) ed email; preferenze per categoria, promemoria (15 min → 7 giorni), fascia oraria; le urgenti arrivano sempre |
 | Classe e foto | Elenco dei compagni con foto profilo (bucket privato, immagini ridimensionate nel browser); rappresentanti e amministratori possono rimuovere una foto e bloccarne il caricamento, con registro attività |
 | Ricerca | Ricerca globale con filtri per tipo, materia e date |

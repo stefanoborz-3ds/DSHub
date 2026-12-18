@@ -165,22 +165,20 @@ describe('file condivisi', () => {
     expect(b.public).toBe(false);
   });
 
-  it('solo i rappresentanti caricano; gli studenti approvati scaricano; gli altri no', async () => {
+  it('tutti gli approvati caricano e scaricano; gli utenti in attesa no', async () => {
     const path = `${randomUUID()}/appunti.pdf`;
-    await expectError(uploadObject(cls.student.id, path), /row-level security/);
-    await uploadObject(cls.rep.id, path);
-    const [file] = await asUser(cls.rep.id, (q) =>
+    await expectError(uploadObject(cls.pending.id, path), /row-level security/);
+    await uploadObject(cls.student.id, path);
+    const [file] = await asUser(cls.student.id, (q) =>
       q<{ id: string; uploaded_by: string }>(
         `insert into public.files (name, storage_path, mime_type, size_bytes, category) values ('Appunti', $1, $2, 1000, 'notes')
          returning id, uploaded_by`, [path, PDF]),
     );
-    expect(file.uploaded_by).toBe(cls.rep.id);
+    expect(file.uploaded_by).toBe(cls.student.id);
 
-    await asUser(cls.student.id, async (q) => {
+    await asUser(cls.student2.id, async (q) => {
       expect(await q(`select id from storage.objects where name = $1`, [path])).toHaveLength(1);
       expect(await q(`select id from public.files where id = $1`, [file.id])).toHaveLength(1);
-      expect(await q(`delete from storage.objects where name = $1 returning id`, [path])).toHaveLength(0);
-      expect(await q(`delete from public.files where id = $1 returning id`, [file.id])).toHaveLength(0);
     });
     await asUser(cls.pending.id, async (q) => {
       expect(await q(`select id from storage.objects where name = $1`, [path])).toHaveLength(0);
@@ -189,10 +187,69 @@ describe('file condivisi', () => {
     await asAnon((q) => expectError(q(`select id from storage.objects`), /permission denied|row-level/).catch(async () => {
       expect(await q(`select id from storage.objects`)).toHaveLength(0);
     }));
+  });
+
+  it('ognuno gestisce solo i propri materiali; i rappresentanti anche quelli degli altri', async () => {
+    const path = `${randomUUID()}/mio.pdf`;
+    await uploadObject(cls.student.id, path);
+    const [file] = await asUser(cls.student.id, (q) =>
+      q<{ id: string }>(`insert into public.files (name, storage_path, mime_type, size_bytes) values ('Mio', $1, $2, 100) returning id`, [path, PDF]),
+    );
+    // un altro studente non può modificare né eliminare
+    await asUser(cls.student2.id, async (q) => {
+      expect(await q(`update public.files set name = 'x' where id = $1 returning id`, [file.id])).toHaveLength(0);
+      expect(await q(`delete from public.files where id = $1 returning id`, [file.id])).toHaveLength(0);
+      expect(await q(`delete from storage.objects where name = $1 returning id`, [path])).toHaveLength(0);
+    });
+    // l'autore può modificare i propri metadati ma non il percorso né agganciarlo a un compito
+    await asUser(cls.student.id, async (q) => {
+      expect(await q(`update public.files set name = 'Rinominato' where id = $1 returning id`, [file.id])).toHaveLength(1);
+      await expectError(q(`update public.files set storage_path = 'a' where id = $1`, [file.id]), /permission denied/);
+    });
+    // un rappresentante rimuove un materiale non idoneo (file e riga), con traccia nel registro
     await asUser(cls.rep.id, async (q) => {
       expect(await q(`delete from public.files where id = $1 returning id`, [file.id])).toHaveLength(1);
       expect(await q(`delete from storage.objects where name = $1 returning id`, [path])).toHaveLength(1);
+      const logs = await q(`select actor_id from public.audit_logs where entity_type = 'files' and entity_id = $1 and action = 'delete'`, [file.id]);
+      expect(logs).toEqual([{ actor_id: cls.rep.id }]);
     });
+  });
+
+  it('l\'autore elimina il proprio materiale (riga prima, poi oggetto) e ripulisce gli orfani', async () => {
+    const path = `${randomUUID()}/da-togliere.pdf`;
+    await uploadObject(cls.student.id, path);
+    const [file] = await asUser(cls.student.id, (q) =>
+      q<{ id: string }>(`insert into public.files (name, storage_path, mime_type, size_bytes) values ('X', $1, $2, 100) returning id`, [path, PDF]),
+    );
+    await asUser(cls.student.id, async (q) => {
+      // finché la riga esiste l'oggetto non è eliminabile direttamente
+      expect(await q(`delete from storage.objects where name = $1 returning id`, [path])).toHaveLength(0);
+      expect(await q(`delete from public.files where id = $1 returning id`, [file.id])).toHaveLength(1);
+      expect(await q(`delete from storage.objects where name = $1 returning id`, [path])).toHaveLength(1);
+    });
+  });
+
+  it('gli studenti non allegano file a compiti ed eventi, non usano l\'oggetto di un altro, né percorsi non validi', async () => {
+    const [a] = await asUser(cls.rep.id, (q) =>
+      q<{ id: string }>(`insert into public.assignments (title, due_at) values ('T', now() + interval '2 days') returning id`));
+    const path = `${randomUUID()}/allegato.pdf`;
+    await uploadObject(cls.student.id, path);
+    await asUser(cls.student.id, async (q) => {
+      await expectError(
+        q(`insert into public.files (name, storage_path, mime_type, size_bytes, assignment_id) values ('x', $1, $2, 10, $3)`, [path, PDF, a.id]),
+        /row-level security/,
+      );
+    });
+    // un altro studente non può registrare l'oggetto caricato da qualcun altro
+    await asUser(cls.student2.id, async (q) => {
+      await expectError(
+        q(`insert into public.files (name, storage_path, mime_type, size_bytes) values ('rubato', $1, $2, 10)`, [path, PDF]),
+        /non trovato/,
+      );
+    });
+    // percorsi fuori dal formato "<uuid>/<nome>"
+    await expectError(uploadObject(cls.student.id, 'qualunque/cosa.pdf'), /row-level security/);
+    await expectError(uploadObject(cls.student.id, `${randomUUID()}/../x.pdf`), /row-level security/);
   });
 
   it('valida tipo, dimensione, percorso ed esistenza dell\'oggetto', async () => {

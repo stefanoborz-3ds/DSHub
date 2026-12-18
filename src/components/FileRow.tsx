@@ -6,6 +6,7 @@ import { formatBytes, isPreviewable } from '@/lib/files';
 import { formatDate } from '@/lib/dates';
 import { FILE_CATEGORY_LABELS } from '@/lib/categories';
 import { useToast } from '@/hooks/useToast';
+import { useProfile } from '@/hooks/useAuth';
 import type { ClassFile } from '@/types/db';
 import { FileIcon } from './FileIcon';
 import { SubjectBadge } from './Badges';
@@ -14,6 +15,8 @@ import { ConfirmDialog } from './ui/Modal';
 
 export function FileRow({ file, canDelete, onPreview, compact }: { file: ClassFile; canDelete: boolean; onPreview: (f: ClassFile) => void; compact?: boolean }) {
   const toast = useToast();
+  const me = useProfile();
+  const others = file.uploaded_by !== null && file.uploaded_by !== me.id; // eliminazione da moderatore
   const qc = useQueryClient();
   const [confirm, setConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -35,7 +38,7 @@ export function FileRow({ file, canDelete, onPreview, compact }: { file: ClassFi
     setDeleting(true);
     try {
       await deleteFile(file);
-      toast.success('File eliminato');
+      toast.success(others ? 'Materiale rimosso' : 'File eliminato');
       qc.invalidateQueries({ queryKey: ['files'] });
       qc.invalidateQueries({ queryKey: ['attachments'] });
       setConfirm(false);
@@ -76,7 +79,7 @@ export function FileRow({ file, canDelete, onPreview, compact }: { file: ClassFi
           {!downloading && <Download className="size-4" />}
         </Button>
         {canDelete && (
-          <Button variant="ghost" size="icon" onClick={() => setConfirm(true)} aria-label={`Elimina ${file.name}`} className="hover:text-red-600">
+          <Button variant="ghost" size="icon" onClick={() => setConfirm(true)} aria-label={`${others ? 'Rimuovi' : 'Elimina'} ${file.name}`} className="hover:text-red-600">
             <Trash2 className="size-4" />
           </Button>
         )}
@@ -87,9 +90,15 @@ export function FileRow({ file, canDelete, onPreview, compact }: { file: ClassFi
         onConfirm={remove}
         loading={deleting}
         danger
-        title="Eliminare il file?"
-        message={<>Il file <strong>{file.name}</strong> sarà eliminato definitivamente per tutta la classe.</>}
-        confirmLabel="Elimina"
+        title={others ? 'Rimuovere il materiale?' : 'Eliminare il file?'}
+        message={
+          others ? (
+            <>Stai rimuovendo <strong>{file.name}</strong>, caricato da {file.uploader?.full_name ?? 'un utente'}. Sarà eliminato definitivamente per tutta la classe e l'operazione resterà nel registro attività.</>
+          ) : (
+            <>Il file <strong>{file.name}</strong> sarà eliminato definitivamente per tutta la classe.</>
+          )
+        }
+        confirmLabel={others ? 'Rimuovi' : 'Elimina'}
       />
     </li>
   );
