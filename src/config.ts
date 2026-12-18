@@ -18,7 +18,7 @@ export const config = {
   supabaseKey:
     (((import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY) as string | undefined) ?? '').trim(),
   vapidPublicKey: (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) ?? '',
-  defaultAppName: (import.meta.env.VITE_APP_NAME as string | undefined) || 'Agenda di Classe',
+  defaultAppName: (import.meta.env.VITE_APP_NAME as string | undefined) || '3DSHub',
   basePath: import.meta.env.BASE_URL as string,
 };
 

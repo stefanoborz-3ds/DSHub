@@ -20,12 +20,16 @@ interface ModalProps {
 export function Modal({ open, onClose, title, description, children, footer, size = 'md', busy }: ModalProps) {
   const panel = useRef<HTMLDivElement>(null);
   const previous = useRef<Element | null>(null);
+  // Tengo onClose/busy in un ref: se l'effetto dipendesse da funzioni create a ogni render,
+  // ad ogni lettera digitata rifocalizzerebbe il primo campo e chiuderebbe la tastiera.
+  const latest = useRef({ onClose, busy });
+  latest.current = { onClose, busy };
 
   useEffect(() => {
     if (!open) return;
     previous.current = document.activeElement;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !busy) onClose();
+      if (e.key === 'Escape' && !latest.current.busy) latest.current.onClose();
       if (e.key === 'Tab' && panel.current) {
         const focusable = panel.current.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
@@ -55,7 +59,7 @@ export function Modal({ open, onClose, title, description, children, footer, siz
       document.body.style.overflow = overflow;
       (previous.current as HTMLElement | null)?.focus?.();
     };
-  }, [open, busy, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
