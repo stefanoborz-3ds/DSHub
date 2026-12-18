@@ -1,6 +1,5 @@
 // VERSIONE IN UN SOLO FILE di supabase/functions/admin-users, da incollare nell'editor delle Edge Functions
 // della dashboard Supabase (nome funzione: admin-users, Verify JWT disattivato).
-// Generata dai file originali: se modifichi la funzione, rigenerala.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 /**
@@ -50,21 +49,6 @@ export interface Caller {
   status: string;
 }
 
-/** Verifica il JWT dell'utente e restituisce il suo profilo (o null). */
-export async function getCaller(req: Request, admin: SupabaseClient): Promise<Caller | null> {
-  const header = req.headers.get('Authorization') ?? '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
-  if (!token) return null;
-  const { data, error } = await admin.auth.getUser(token);
-  if (error || !data.user) return null;
-  const { data: profile } = await admin
-    .from('profiles')
-    .select('id, role, status')
-    .eq('id', data.user.id)
-    .maybeSingle();
-  return (profile as Caller | null) ?? null;
-}
-
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req) => {
@@ -72,10 +56,21 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Metodo non consentito' }, 405);
 
   const admin = serviceClient();
-  const caller = await getCaller(req, admin);
-  if (!caller || caller.status !== 'approved' || caller.role !== 'admin') {
-    return json({ error: 'Operazione riservata agli amministratori' }, 403);
-  }
+  // Verifica del chiamante, con il motivo del rifiuto (nessun dato sensibile) per facilitare la diagnosi
+  const denied = (why: string) => json({ error: `Operazione riservata agli amministratori (${why})` }, 403);
+  const header = req.headers.get('Authorization') ?? '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  if (!token) return denied('accesso non trasmesso: esci e rientra');
+  const { data: auth, error: authError } = await admin.auth.getUser(token);
+  if (authError || !auth.user) return denied(`sessione non valida: ${authError?.message ?? 'utente assente'}`);
+  const { data: me, error: meError } = await admin
+    .from('profiles')
+    .select('id, role, status')
+    .eq('id', auth.user.id)
+    .maybeSingle();
+  if (meError || !me) return denied(`profilo non leggibile: ${meError?.message ?? 'non trovato'}`);
+  if (me.status !== 'approved' || me.role !== 'admin') return denied(`ruolo ${me.role}, stato ${me.status}`);
+  const caller = me as { id: string };
 
   let body: { action?: string; user_id?: string };
   try {
