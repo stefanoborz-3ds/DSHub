@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Ban, Check, MailWarning, RotateCcw, Search, Trash2, UserCheck, Users, X } from 'lucide-react';
+import { Ban, BadgeCheck, Check, MailWarning, RotateCcw, Search, Trash2, UserCheck, Users, X } from 'lucide-react';
 import { approveUser, deleteUser, rejectUser, setUserRole, setUserStatus, syncBan, useMembers } from '@/api/admin';
 import { useProfile } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
@@ -17,6 +17,9 @@ import { Alert, EmptyState, ErrorState, SkeletonList } from '@/components/ui/Fee
 import { ConfirmDialog, Modal } from '@/components/ui/Modal';
 import { Segmented } from '@/components/ui/Segmented';
 import { Avatar } from '@/components/Avatar';
+import { ExtraRoleBadges } from '@/components/ExtraRoleBadges';
+import { ExtraRolesModal } from '@/components/ExtraRolesModal';
+import { useExtraRoles } from '@/api/extraRoles';
 
 type Tab = 'pending' | 'approved' | 'other';
 
@@ -41,6 +44,8 @@ export default function UsersPage() {
   const [reasonAction, setReasonAction] = useState<ReasonAction | null>(null);
   const [reason, setReason] = useState('');
   const [toDelete, setToDelete] = useState<MemberRow | null>(null);
+  const [rolesFor, setRolesFor] = useState<MemberRow | null>(null);
+  const { data: extraRoles } = useExtraRoles();
 
   const counts = useMemo(() => {
     const c = { pending: 0, approved: 0, other: 0 };
@@ -155,6 +160,7 @@ export default function UsersPage() {
                       {m.status !== 'pending' && m.role !== 'student' && (
                         <Badge className="bg-brand-100 text-brand-800 dark:bg-brand-500/15 dark:text-brand-300">{ROLE_LABELS[m.role]}</Badge>
                       )}
+                      {m.status === 'approved' && <ExtraRoleBadges roles={extraRoles?.get(m.id)} />}
                     </p>
                     <p className="truncate text-sm text-zinc-500">{m.email}</p>
                     <p className="text-xs text-zinc-400">
@@ -199,6 +205,11 @@ export default function UsersPage() {
                       </Button>
                     </>
                   )}
+                  {m.status === 'approved' && (
+                    <Button size="sm" variant="ghost" icon={<BadgeCheck className="size-4" />} disabled={loading} onClick={() => setRolesFor(m)}>
+                      Ruoli
+                    </Button>
+                  )}
                   {isAdmin && m.status === 'suspended' && (
                     <Button size="sm" variant="secondary" icon={<RotateCcw className="size-4" />} loading={loading} onClick={() => changeStatus(m, 'approved')}>
                       Riattiva
@@ -233,6 +244,8 @@ export default function UsersPage() {
           {(p) => <Textarea {...p} rows={3} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} />}
         </Field>
       </Modal>
+
+      <ExtraRolesModal member={rolesFor} onClose={() => setRolesFor(null)} />
 
       <ConfirmDialog
         open={toDelete !== null}

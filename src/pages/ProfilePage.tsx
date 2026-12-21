@@ -7,6 +7,8 @@ import { useAuth, useProfile } from '@/hooks/useAuth';
 import { useTheme, type ThemePreference } from '@/hooks/useTheme';
 import { useToast } from '@/hooks/useToast';
 import { ROLE_LABELS } from '@/lib/permissions';
+import { useExtraRoles } from '@/api/extraRoles';
+import { ExtraRoleBadges } from '@/components/ExtraRoleBadges';
 import { formatDate } from '@/lib/dates';
 import { errorMessage } from '@/lib/errors';
 import { fullNameSchema, passwordSchema } from '@/lib/validation';
@@ -29,6 +31,7 @@ type Section = 'profilo' | 'notifiche' | 'aspetto' | 'suggerimenti';
 
 function ProfileSection() {
   const profile = useProfile();
+  const { data: extraRoles } = useExtraRoles();
   const { session, refreshProfile, signOut } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
@@ -121,6 +124,11 @@ function ProfileSection() {
             <p className="mt-1 text-xs text-zinc-400">
               {ROLE_LABELS[profile.role]} · membro dal {formatDate(profile.created_at)}
             </p>
+            {extraRoles?.get(profile.id)?.length ? (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                <ExtraRoleBadges roles={extraRoles.get(profile.id)} />
+              </div>
+            ) : null}
             <div className="mt-3 flex flex-wrap gap-2">
               <input ref={fileInput} type="file" accept="image/*" className="sr-only" aria-label="Scegli una foto profilo" onChange={onPickPhoto} />
               <Button size="sm" variant="secondary" icon={<Camera className="size-4" />} loading={photoBusy === 'upload'}

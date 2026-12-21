@@ -223,3 +223,10 @@ export interface Feedback {
   author?: AuthorRef | null;
   responder?: AuthorRef | null;
 }
+
+export type ExtraRole = 'chat_moderator' | 'material_moderator' | 'green_manager';
+
+export interface ExtraRoleGrant {
+  user_id: string;
+  role: ExtraRole;
+}
