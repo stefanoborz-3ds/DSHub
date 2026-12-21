@@ -44,3 +44,4 @@ jobs:
         run: |
           supabase functions deploy dispatch-notifications --project-ref "$PROJECT_REF" --no-verify-jwt
           supabase functions deploy admin-users --project-ref "$PROJECT_REF" --no-verify-jwt
+          supabase functions deploy calendar-feed --project-ref "$PROJECT_REF" --no-verify-jwt

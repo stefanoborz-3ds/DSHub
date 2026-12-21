@@ -1,6 +1,66 @@
-// VERSIONE IN UN SOLO FILE di supabase/functions/admin-users, da incollare nell'editor delle Edge Functions
-// della dashboard Supabase (nome funzione: admin-users, Verify JWT disattivato).
+// Versione in un solo file di supabase/functions/admin-users, da incollare nell'editor delle Edge Functions della dashboard Supabase.
+// Generata con: node scripts/bundle-edge-function.mjs admin-users
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+
+// Intestazioni CORS: le funzioni sono chiamate dal frontend su GitHub Pages.
+// ALLOWED_ORIGIN (secret della funzione) restringe l'origine, es. https://utente.github.io
+const allowedOrigin = Deno.env.get('ALLOWED_ORIGIN') ?? '*';
+
+const corsHeaders: Record<string, string> = {
+  'Access-Control-Allow-Origin': allowedOrigin,
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-dispatch-secret',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  Vary: 'Origin',
+};
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+}
+
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
+const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+
+/** Client con privilegi di servizio: usato SOLO lato server, mai esposto. */
+function serviceClient(): SupabaseClient {
+  if (!SUPABASE_URL || !SERVICE_KEY) throw new Error('Variabili SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY mancanti');
+  return createClient(SUPABASE_URL, SERVICE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+interface Caller {
+  id: string;
+  role: 'student' | 'representative' | 'admin';
+  status: string;
+}
+
+/** Verifica il JWT dell'utente e restituisce il suo profilo (o null). */
+async function getCaller(req: Request, admin: SupabaseClient): Promise<Caller | null> {
+  const header = req.headers.get('Authorization') ?? '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  if (!token) return null;
+  const { data, error } = await admin.auth.getUser(token);
+  if (error || !data.user) return null;
+  const { data: profile } = await admin
+    .from('profiles')
+    .select('id, role, status')
+    .eq('id', data.user.id)
+    .maybeSingle();
+  return (profile as Caller | null) ?? null;
+}
+
+/** Confronto a tempo costante per i segreti. */
+function safeEqual(a: string, b: string): boolean {
+  const ea = new TextEncoder().encode(a);
+  const eb = new TextEncoder().encode(b);
+  if (ea.length !== eb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ea.length; i++) diff |= ea[i] ^ eb[i];
+  return diff === 0;
+}
 
 /**
  * Edge Function: admin-users
@@ -13,41 +73,6 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
  *
  * Consentito SOLO agli amministratori approvati (verificato lato server).
  */
-
-// Intestazioni CORS: le funzioni sono chiamate dal frontend su GitHub Pages.
-// ALLOWED_ORIGIN (secret della funzione) restringe l'origine, es. https://utente.github.io
-const allowedOrigin = Deno.env.get('ALLOWED_ORIGIN') ?? '*';
-
-export const corsHeaders: Record<string, string> = {
-  'Access-Control-Allow-Origin': allowedOrigin,
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-dispatch-secret',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  Vary: 'Origin',
-};
-
-export function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  });
-}
-
-export const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-
-/** Client con privilegi di servizio: usato SOLO lato server, mai esposto. */
-export function serviceClient(): SupabaseClient {
-  if (!SUPABASE_URL || !SERVICE_KEY) throw new Error('Variabili SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY mancanti');
-  return createClient(SUPABASE_URL, SERVICE_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
-
-export interface Caller {
-  id: string;
-  role: 'student' | 'representative' | 'admin';
-  status: string;
-}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

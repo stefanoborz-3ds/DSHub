@@ -35,6 +35,7 @@ Hai due possibilità.
 10. `supabase/migrations/20260101000010_feedback.sql` (suggerimenti e segnalazioni)
 11. `supabase/migrations/20260101000011_extra_roles.sql` (moderatori e green manager)
 12. `supabase/migrations/20260101000012_chat.sql` (chat di classe e private)
+13. `supabase/migrations/20260101000013_calendar_feeds.sql` (sincronizzazione calendario)
 
 **B. Con la Supabase CLI**:
 ```bash
@@ -116,7 +117,12 @@ npx supabase secrets set EMAIL_PROVIDER=brevo EMAIL_API_KEY=<api-key> EMAIL_FROM
 ```bash
 npx supabase functions deploy dispatch-notifications --no-verify-jwt
 npx supabase functions deploy admin-users --no-verify-jwt
+npx supabase functions deploy calendar-feed --no-verify-jwt
 ```
+`calendar-feed` serve il calendario in formato iCal/JSON a Google Calendar, Apple Calendar e agli agenti esterni, che non possono inviare un login: si autentica con il token personale generato in **Profilo → Calendario** (64 caratteri casuali, revocabile). Imposta anche il segreto `APP_URL` (§5.3) per avere nei calendari il link diretto a ogni elemento.
+
+Dalla dashboard, senza terminale: **Edge Functions → Deploy a new function → Via Editor**, nome `calendar-feed`, incolla `docs/edge-functions/calendar-feed.single.ts` (versione in un solo file, rigenerabile con `node scripts/bundle-edge-function.mjs calendar-feed`) e disattiva **Verify JWT**.
+
 `--no-verify-jwt` è voluto: le funzioni verificano da sole l'identità (JWT dell'utente approvato oppure `DISPATCH_SECRET` del cron) e rifiutano tutto il resto.
 
 ### 5.5 Attiva i promemoria programmati
