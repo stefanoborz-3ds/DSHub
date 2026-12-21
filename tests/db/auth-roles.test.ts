@@ -254,4 +254,13 @@ describe('eliminazione account', () => {
     expect(rows[0].created_by).toBeNull();
     expect(await asSuper((q) => q(`select 1 from public.profiles where id = $1`, [c.rep.id]))).toHaveLength(0);
   });
+
+  it('il ruolo service_role (Edge Functions) può leggere i profili e scrivere il registro', async () => {
+    const c = await createClass();
+    const rows = await asService((q) => q(`select id, role, status from public.profiles where id = $1`, [c.admin.id]));
+    expect(rows).toHaveLength(1);
+    await asService((q) =>
+      q(`insert into public.audit_logs (actor_id, action, entity_type, entity_id, summary) values ($1::uuid, 'delete_user', 'profile', $1::text, 'test')`, [c.admin.id]),
+    );
+  });
 });

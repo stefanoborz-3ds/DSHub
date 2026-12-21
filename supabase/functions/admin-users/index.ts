@@ -10,7 +10,7 @@
  * Consentito SOLO agli amministratori approvati (verificato lato server).
  */
 import { corsHeaders, json } from '../_shared/cors.ts';
-import { getCaller, serviceClient } from '../_shared/auth.ts';
+import { serviceClient } from '../_shared/auth.ts';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -19,10 +19,21 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Metodo non consentito' }, 405);
 
   const admin = serviceClient();
-  const caller = await getCaller(req, admin);
-  if (!caller || caller.status !== 'approved' || caller.role !== 'admin') {
-    return json({ error: 'Operazione riservata agli amministratori' }, 403);
-  }
+  // Verifica del chiamante, con il motivo del rifiuto (nessun dato sensibile) per facilitare la diagnosi
+  const denied = (why: string) => json({ error: `Operazione riservata agli amministratori (${why})` }, 403);
+  const header = req.headers.get('Authorization') ?? '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  if (!token) return denied('accesso non trasmesso: esci e rientra');
+  const { data: auth, error: authError } = await admin.auth.getUser(token);
+  if (authError || !auth.user) return denied(`sessione non valida: ${authError?.message ?? 'utente assente'}`);
+  const { data: me, error: meError } = await admin
+    .from('profiles')
+    .select('id, role, status')
+    .eq('id', auth.user.id)
+    .maybeSingle();
+  if (meError || !me) return denied(`profilo non leggibile: ${meError?.message ?? 'non trovato'}`);
+  if (me.status !== 'approved' || me.role !== 'admin') return denied(`ruolo ${me.role}, stato ${me.status}`);
+  const caller = me as { id: string };
 
   let body: { action?: string; user_id?: string };
   try {
