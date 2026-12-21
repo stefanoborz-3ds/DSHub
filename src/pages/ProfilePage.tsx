@@ -20,6 +20,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
+import { CalendarSync } from './profile/CalendarSync';
 import { FeedbackBoard } from '@/components/feedback/FeedbackBoard';
 import { Avatar } from '@/components/Avatar';
 import { removeOwnAvatar, uploadOwnAvatar } from '@/api/avatars';
@@ -27,7 +28,7 @@ import { resizeToAvatar } from '@/lib/avatar';
 import { Alert } from '@/components/ui/Feedback';
 import { NotificationSettings } from './profile/NotificationSettings';
 
-type Section = 'profilo' | 'notifiche' | 'aspetto' | 'suggerimenti';
+type Section = 'profilo' | 'notifiche' | 'aspetto' | 'suggerimenti' | 'calendario';
 
 function ProfileSection() {
   const profile = useProfile();
@@ -252,7 +253,7 @@ export default function ProfilePage() {
   const profile = useProfile();
   const [params, setParams] = useSearchParams();
   const raw = params.get('sezione');
-  const section: Section = raw === 'notifiche' || raw === 'aspetto' || raw === 'suggerimenti' ? raw : 'profilo';
+  const section: Section = raw === 'notifiche' || raw === 'aspetto' || raw === 'suggerimenti' || raw === 'calendario' ? raw : 'profilo';
 
   return (
     <div className="animate-fade-in">
@@ -266,6 +267,7 @@ export default function ProfilePage() {
             { value: 'profilo', label: 'Profilo' },
             { value: 'notifiche', label: 'Notifiche' },
             { value: 'suggerimenti', label: 'Suggerimenti' },
+            { value: 'calendario', label: 'Calendario' },
             { value: 'aspetto', label: 'Aspetto e app' },
           ]}
         />
@@ -274,6 +276,7 @@ export default function ProfilePage() {
         {section === 'profilo' && <ProfileSection />}
         {section === 'notifiche' && <NotificationSettings userId={profile.id} />}
         {section === 'suggerimenti' && <FeedbackBoard kind="suggestion" />}
+        {section === 'calendario' && <CalendarSync userId={profile.id} />}
         {section === 'aspetto' && <AppearanceSection />}
       </div>
     </div>
