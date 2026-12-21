@@ -6,6 +6,7 @@ import {
   History,
   LayoutDashboard,
   ListTodo,
+  MessageCircle,
   Megaphone,
   Search,
   Settings,
@@ -31,6 +32,7 @@ export const MAIN_NAV: NavItem[] = [
   { to: '/comunicazioni', label: 'Comunicazioni', icon: Megaphone },
   { to: '/sondaggi', label: 'Sondaggi', icon: BarChart3 },
   { to: '/materiali', label: 'Materiali', icon: FolderOpen },
+  { to: '/chat', label: 'Chat', icon: MessageCircle },
   { to: '/classe', label: 'Classe', icon: Users },
 ];
 

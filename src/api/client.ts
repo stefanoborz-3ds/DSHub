@@ -30,4 +30,6 @@ export const TABLE_QUERY_KEYS: Record<string, string[]> = {
   class_settings: ['settings'],
   feedback: ['feedback'],
   extra_roles: ['extra-roles'],
+  chat_messages: ['chat-messages', 'chat-unread', 'chat-conversations'],
+  chat_conversations: ['chat-conversations'],
 };
