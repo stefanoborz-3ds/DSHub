@@ -22,6 +22,9 @@ comunicazioni, sondaggi e materiali didattici, con notifiche push/email e aggior
 | Notifiche | In-app, push (Web Push/VAPID) ed email; preferenze per categoria, promemoria (15 min → 7 giorni), fascia oraria; le urgenti arrivano sempre |
 | Classe e foto | Elenco dei compagni con foto profilo (bucket privato, immagini ridimensionate nel browser); rappresentanti e amministratori possono rimuovere una foto e bloccarne il caricamento, con registro attività |
 | Ricerca | Ricerca globale con filtri per tipo, materia e date |
+| Suggerimenti | Ogni utente invia suggerimenti dal Profilo e ne consulta stato e risposta; i rappresentanti li gestiscono |
+| Ruoli aggiuntivi | Moderatore chat, moderatore materiale e green manager, assegnabili e revocabili da rappresentanti e amministratori |
+| Chat | Chat di classe e chat private tra due persone, in tempo reale, con messaggi non letti e moderazione nella chat di classe |
 | Amministrazione | Approvazione utenti, ruoli, sospensioni, materie, impostazioni della classe, registro attività immutabile |
 | Interfaccia | Tema chiaro/scuro, responsive con navigazione mobile a schede, skeleton, toast, stati vuoti, accessibilità da tastiera |
 

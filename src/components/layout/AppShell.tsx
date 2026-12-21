@@ -5,6 +5,7 @@ import { useAuth, useProfile } from '@/hooks/useAuth';
 import { useOnline } from '@/hooks/useOnline';
 import { useClassSettings } from '@/api/settings';
 import { useUnreadCount } from '@/api/notifications';
+import { useChatUnreadTotal } from '@/api/chat';
 import { useAnnouncements, useMyReads } from '@/api/announcements';
 import { can, ROLE_LABELS } from '@/lib/permissions';
 import { cn } from '@/lib/cn';
@@ -94,6 +95,7 @@ export function AppShell() {
   const realtime = useRealtimeSync(profile.id);
   const { data: settings } = useClassSettings();
   const { data: unread = 0 } = useUnreadCount();
+  const chatUnread = useChatUnreadTotal();
   const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -129,7 +131,7 @@ export function AppShell() {
         <nav className="flex-1 space-y-6 overflow-y-auto px-3 pb-4" aria-label="Navigazione principale">
           <div className="space-y-0.5">
             {MAIN_NAV.map((item) => (
-              <SideLink key={item.to} item={item} />
+              <SideLink key={item.to} item={item} badge={item.to === '/chat' ? chatUnread : undefined} />
             ))}
           </div>
           <div className="space-y-0.5">
@@ -280,6 +282,9 @@ export function AppShell() {
                   >
                     <Icon className="size-5 text-brand-600 dark:text-brand-400" aria-hidden />
                     {item.label}
+                    {item.to === '/chat' && chatUnread > 0 && (
+                      <span className="absolute top-2 right-3 rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{chatUnread}</span>
+                    )}
                     {item.to === '/notifiche' && unread > 0 && (
                       <span className="absolute top-2 right-3 rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{unread}</span>
                     )}

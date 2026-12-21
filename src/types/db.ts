@@ -230,3 +230,23 @@ export interface ExtraRoleGrant {
   user_id: string;
   role: ExtraRole;
 }
+
+export type ChatKind = 'class' | 'direct';
+
+export interface ChatConversation {
+  id: string;
+  kind: ChatKind;
+  user_a: string | null;
+  user_b: string | null;
+  last_message_at: string | null;
+  created_at: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  body: string;
+  created_at: string;
+  sender?: { full_name: string; avatar_path: string | null } | null;
+}
