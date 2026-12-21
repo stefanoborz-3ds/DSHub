@@ -25,6 +25,7 @@ comunicazioni, sondaggi e materiali didattici, con notifiche push/email e aggior
 | Suggerimenti | Ogni utente invia suggerimenti dal Profilo e ne consulta stato e risposta; i rappresentanti li gestiscono |
 | Segnalazioni | Gli studenti segnalano ai rappresentanti situazioni in classe e ne seguono lo stato (Ricevuta, In esame, Risolta, Archiviata); i rappresentanti le leggono e rispondono |
 | Calendario esterno | Collegamento iCal personale e revocabile per Google Calendar, Calendario Apple e altre app, più un formato JSON per agenti IA esterni (Edge Function `calendar-feed`) |
+| Libri EPUB | Gli EPUB esportati da Apple Books si caricano tra i materiali e si leggono nella piattaforma (indice, capitoli, dimensione del testo, temi chiaro/seppia/scuro, ultimo capitolo ricordato). I libri protetti da DRM non sono leggibili |
 | Ruoli aggiuntivi | Moderatore chat, moderatore materiale e green manager, assegnabili e revocabili da rappresentanti e amministratori |
 | Chat | Chat di classe e chat private tra due persone, in tempo reale, con messaggi non letti e moderazione nella chat di classe |
 | Amministrazione | Approvazione utenti, ruoli, sospensioni, materie, impostazioni della classe, registro attività immutabile |
