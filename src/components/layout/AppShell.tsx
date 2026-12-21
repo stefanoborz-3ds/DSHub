@@ -23,7 +23,7 @@ function SideLink({ item, badge }: { item: NavItem; badge?: number }) {
       end={item.end}
       className={({ isActive }) =>
         cn(
-          'group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+          'group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
           isActive
             ? 'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
             : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100',
@@ -110,7 +110,7 @@ export function AppShell() {
   }, [settings]);
 
   const brand = (
-    <Link to="/" className="flex min-w-0 items-center gap-2.5">
+    <Link to="/" className="flex min-h-11 min-w-0 items-center gap-2.5">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-sm">
         <GraduationCap className="size-5" aria-hidden />
       </span>
@@ -195,22 +195,22 @@ export function AppShell() {
             </label>
           </form>
           <div className="flex items-center gap-1 lg:ml-auto">
-            <Link to="/cerca" className="rounded-xl p-2 text-zinc-500 hover:bg-zinc-100 lg:hidden dark:hover:bg-zinc-800" aria-label="Cerca">
+            <Link to="/cerca" className="flex size-11 items-center justify-center rounded-xl text-zinc-500 hover:bg-zinc-100 lg:hidden dark:hover:bg-zinc-800" aria-label="Cerca">
               <Search className="size-5" />
             </Link>
             <Link
               to="/notifiche"
-              className="relative rounded-xl p-2 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+              className="relative flex size-11 items-center justify-center rounded-xl text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
               aria-label={unread ? `Notifiche: ${unread} non lette` : 'Notifiche'}
             >
               <Bell className="size-5" />
               {unread > 0 && (
-                <span className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] leading-4 font-bold text-white ring-2 ring-white dark:ring-zinc-950">
+                <span className="absolute top-1.5 right-1.5 flex min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] leading-4 font-bold text-white ring-2 ring-white dark:ring-zinc-950">
                   {unread > 9 ? '9+' : unread}
                 </span>
               )}
             </Link>
-            <Link to="/profilo" className="ml-1 lg:hidden" aria-label="Profilo">
+            <Link to="/profilo" className="flex size-11 items-center justify-center lg:hidden" aria-label="Profilo">
               <Avatar name={profile.full_name} path={profile.avatar_path} className="size-8" />
             </Link>
           </div>

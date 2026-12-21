@@ -16,7 +16,7 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className={cn('inline-flex rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800/80', className)}>
+    <div role="tablist" aria-label={label} className={cn('inline-flex max-w-full flex-wrap gap-0.5 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800/80', className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -25,7 +25,7 @@ export function Segmented<T extends string>({
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all',
+            'inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all',
             value === o.value
               ? 'bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-white'
               : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200',
