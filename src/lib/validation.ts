@@ -126,3 +126,15 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
   }
   return out;
 }
+
+export const feedbackSchema = z.object({
+  title: z.string().trim().min(3, 'Almeno 3 caratteri').max(120, 'Massimo 120 caratteri'),
+  body: z.string().trim().min(1, 'Scrivi un testo').max(2000, 'Massimo 2000 caratteri'),
+});
+export type FeedbackInput = z.infer<typeof feedbackSchema>;
+
+export const feedbackResponseSchema = z.object({
+  status: z.enum(['new', 'in_review', 'accepted', 'rejected']),
+  response: z.string().trim().max(1000, 'Massimo 1000 caratteri'),
+});
+export type FeedbackResponseInput = z.infer<typeof feedbackResponseSchema>;

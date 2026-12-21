@@ -17,6 +17,7 @@ const ENTITY_LABELS: Record<string, string> = {
   class_settings: 'Impostazioni',
   profile: 'Utente',
   profiles: 'Utente',
+  feedback: 'Suggerimento/segnalazione',
 };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -39,6 +40,7 @@ const FIELD_LABELS: Record<string, string> = {
   location: 'luogo', category: 'categoria', registrations_open: 'registrazioni', max_upload_mb: 'limite upload',
   app_name: 'nome app', class_name: 'nome classe', school_name: 'scuola', school_year: 'anno scolastico',
   email_notifications_enabled: 'email', pinned: 'in evidenza', assigned_on: 'data assegnazione', closed: 'chiusura',
+  status: 'stato', response: 'risposta',
 };
 
 function describe(log: AuditLog) {

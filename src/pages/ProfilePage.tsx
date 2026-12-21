@@ -18,13 +18,14 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Field, Input } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
+import { FeedbackBoard } from '@/components/feedback/FeedbackBoard';
 import { Avatar } from '@/components/Avatar';
 import { removeOwnAvatar, uploadOwnAvatar } from '@/api/avatars';
 import { resizeToAvatar } from '@/lib/avatar';
 import { Alert } from '@/components/ui/Feedback';
 import { NotificationSettings } from './profile/NotificationSettings';
 
-type Section = 'profilo' | 'notifiche' | 'aspetto';
+type Section = 'profilo' | 'notifiche' | 'aspetto' | 'suggerimenti';
 
 function ProfileSection() {
   const profile = useProfile();
@@ -243,7 +244,7 @@ export default function ProfilePage() {
   const profile = useProfile();
   const [params, setParams] = useSearchParams();
   const raw = params.get('sezione');
-  const section: Section = raw === 'notifiche' || raw === 'aspetto' ? raw : 'profilo';
+  const section: Section = raw === 'notifiche' || raw === 'aspetto' || raw === 'suggerimenti' ? raw : 'profilo';
 
   return (
     <div className="animate-fade-in">
@@ -256,6 +257,7 @@ export default function ProfilePage() {
           options={[
             { value: 'profilo', label: 'Profilo' },
             { value: 'notifiche', label: 'Notifiche' },
+            { value: 'suggerimenti', label: 'Suggerimenti' },
             { value: 'aspetto', label: 'Aspetto e app' },
           ]}
         />
@@ -263,6 +265,7 @@ export default function ProfilePage() {
       <div className="max-w-3xl">
         {section === 'profilo' && <ProfileSection />}
         {section === 'notifiche' && <NotificationSettings userId={profile.id} />}
+        {section === 'suggerimenti' && <FeedbackBoard kind="suggestion" />}
         {section === 'aspetto' && <AppearanceSection />}
       </div>
     </div>

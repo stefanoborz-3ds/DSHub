@@ -204,3 +204,22 @@ export interface SearchResult {
   item_date: string;
   category: string;
 }
+
+export type FeedbackKind = 'suggestion' | 'report';
+export type FeedbackStatus = 'new' | 'in_review' | 'accepted' | 'rejected';
+
+export interface Feedback {
+  id: string;
+  kind: FeedbackKind;
+  author_id: string;
+  title: string;
+  body: string;
+  status: FeedbackStatus;
+  response: string | null;
+  responded_by: string | null;
+  responded_at: string | null;
+  created_at: string;
+  updated_at: string;
+  author?: AuthorRef | null;
+  responder?: AuthorRef | null;
+}

@@ -28,4 +28,5 @@ export const TABLE_QUERY_KEYS: Record<string, string[]> = {
   subjects: ['subjects'],
   notifications: ['notifications', 'unread-count'],
   class_settings: ['settings'],
+  feedback: ['feedback'],
 };
