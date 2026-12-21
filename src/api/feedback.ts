@@ -33,3 +33,19 @@ export async function respondToFeedback(id: string, input: FeedbackResponseInput
 export async function deleteFeedback(id: string) {
   unwrap(await supabase.from('feedback').delete().eq('id', id));
 }
+
+export function useOpenReportsCount(enabled: boolean) {
+  return useQuery({
+    queryKey: ['feedback', 'report-count'],
+    enabled,
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('feedback')
+        .select('id', { count: 'exact', head: true })
+        .eq('kind', 'report')
+        .eq('status', 'new');
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+}
