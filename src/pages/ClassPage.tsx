@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Ban, ImageOff, RotateCcw, Search, Users } from 'lucide-react';
+import { useExtraRoles } from '@/api/extraRoles';
+import { ExtraRoleBadges } from '@/components/ExtraRoleBadges';
 import { allowAvatar, moderateAvatar, useClassMembers } from '@/api/avatars';
 import { useProfile } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
@@ -21,6 +23,7 @@ type Filter = 'all' | 'staff';
 export default function ClassPage() {
   const me = useProfile();
   const { data, isPending, error, refetch } = useClassMembers();
+  const { data: extraRoles } = useExtraRoles();
   const qc = useQueryClient();
   const toast = useToast();
   const [query, setQuery] = useState('');
@@ -117,6 +120,7 @@ export default function ClassPage() {
                     {m.role !== 'student' && (
                       <Badge className="bg-brand-100 text-brand-800 dark:bg-brand-500/15 dark:text-brand-300">{ROLE_LABELS[m.role]}</Badge>
                     )}
+                    <ExtraRoleBadges roles={extraRoles?.get(m.id)} />
                     {moderator && m.avatar_blocked && (
                       <Badge className="bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300" icon={<Ban className="size-3" />}>Foto bloccata</Badge>
                     )}

@@ -3,6 +3,7 @@ import { FolderOpen, Search, Upload } from 'lucide-react';
 import { useFiles } from '@/api/files';
 import { useSubjects } from '@/api/subjects';
 import { useProfile } from '@/hooks/useAuth';
+import { useHasExtraRole } from '@/api/extraRoles';
 import { can } from '@/lib/permissions';
 import { FILE_CATEGORY_LABELS } from '@/lib/categories';
 import type { ClassFile, FileCategory } from '@/types/db';
@@ -20,6 +21,7 @@ type Sort = 'newest' | 'oldest' | 'name';
 export default function MaterialsPage() {
   const profile = useProfile();
   const canManage = can(profile, 'content.manage');
+  const isMaterialModerator = useHasExtraRole(profile.id, 'material_moderator');
   const { data, isPending, error, refetch } = useFiles();
   const { data: subjects = [] } = useSubjects();
   const [q, setQ] = useState('');
@@ -87,7 +89,7 @@ export default function MaterialsPage() {
         ) : (
           <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
             {list.map((f) => (
-              <FileRow key={f.id} file={f} canDelete={canManage || f.uploaded_by === profile.id} onPreview={setPreview} />
+              <FileRow key={f.id} file={f} canDelete={canManage || isMaterialModerator || f.uploaded_by === profile.id} onPreview={setPreview} />
             ))}
           </ul>
         )}

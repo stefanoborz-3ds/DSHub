@@ -41,3 +41,15 @@ describe('permessi', () => {
     expect(can(null, 'content.manage')).toBe(false);
   });
 });
+
+describe('ruoli aggiuntivi', () => {
+  it('ogni ruolo ha etichetta, descrizione e stile', async () => {
+    const { EXTRA_ROLES, EXTRA_ROLE_DESCRIPTIONS, EXTRA_ROLE_LABELS, EXTRA_ROLE_STYLES } = await import('../permissions');
+    expect(EXTRA_ROLES).toHaveLength(3);
+    for (const r of EXTRA_ROLES) {
+      expect(EXTRA_ROLE_LABELS[r]).toBeTruthy();
+      expect(EXTRA_ROLE_DESCRIPTIONS[r]).toBeTruthy();
+      expect(EXTRA_ROLE_STYLES[r]).toBeTruthy();
+    }
+  });
+});

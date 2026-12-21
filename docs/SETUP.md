@@ -33,6 +33,7 @@ Hai due possibilità.
 8. `supabase/migrations/20260101000008_delete_accounts.sql` (eliminazione degli account)
 9. `supabase/migrations/20260101000009_service_role_privileges.sql` (permessi delle Edge Functions)
 10. `supabase/migrations/20260101000010_feedback.sql` (suggerimenti e segnalazioni)
+11. `supabase/migrations/20260101000011_extra_roles.sql` (moderatori e green manager)
 
 **B. Con la Supabase CLI**:
 ```bash
