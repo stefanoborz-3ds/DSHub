@@ -6,8 +6,9 @@ import type { ClassFile } from '@/types/db';
 import { Modal } from './ui/Modal';
 import { Button, buttonClasses } from './ui/Button';
 import { ErrorState, Spinner } from './ui/Feedback';
+import { EpubReader } from './EpubReader';
 
-/** Anteprima di PDF e immagini tramite URL firmato a breve scadenza. */
+/** Anteprima di PDF e immagini tramite URL firmato a breve scadenza; lettore integrato per gli EPUB. */
 export function FilePreviewModal({ file, onClose }: { file: ClassFile | null; onClose: () => void }) {
   const [url, setUrl] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -55,7 +56,9 @@ export function FilePreviewModal({ file, onClose }: { file: ClassFile | null; on
       }
     >
       <div className="flex min-h-[50vh] items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-950">
-        {error ? (
+        {file && kind === 'epub' ? (
+          <EpubReader key={file.id} file={file} />
+        ) : error ? (
           <ErrorState error={error} />
         ) : !url ? (
           <Spinner />

@@ -36,6 +36,7 @@ Hai due possibilità.
 11. `supabase/migrations/20260101000011_extra_roles.sql` (moderatori e green manager)
 12. `supabase/migrations/20260101000012_chat.sql` (chat di classe e private)
 13. `supabase/migrations/20260101000013_calendar_feeds.sql` (sincronizzazione calendario)
+14. `supabase/migrations/20260101000014_epub.sql` (libri EPUB tra i materiali)
 
 **B. Con la Supabase CLI**:
 ```bash

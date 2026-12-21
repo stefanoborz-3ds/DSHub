@@ -1,4 +1,4 @@
-import { File, FileArchive, FileAudio, FileImage, FileSpreadsheet, FileText, Presentation } from 'lucide-react';
+import { BookOpen, File, FileArchive, FileAudio, FileImage, FileSpreadsheet, FileText, Presentation } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 export function FileIcon({ mime, className }: { mime: string; className?: string }) {
@@ -7,6 +7,9 @@ export function FileIcon({ mime, className }: { mime: string; className?: string
   if (mime === 'application/pdf') {
     Icon = FileText;
     tone = 'bg-red-50 text-red-600 dark:bg-red-500/10';
+  } else if (mime === 'application/epub+zip') {
+    Icon = BookOpen;
+    tone = 'bg-amber-50 text-amber-700 dark:bg-amber-500/10';
   } else if (mime.startsWith('image/')) {
     Icon = FileImage;
     tone = 'bg-sky-50 text-sky-600 dark:bg-sky-500/10';

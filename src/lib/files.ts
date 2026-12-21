@@ -24,6 +24,7 @@ export const ALLOWED_TYPES: Record<string, string> = {
   heic: 'image/heic',
   mp3: 'audio/mpeg',
   zip: 'application/zip',
+  epub: 'application/epub+zip',
 };
 
 export const ACCEPT_ATTRIBUTE = Object.keys(ALLOWED_TYPES).map((e) => `.${e}`).join(',');
@@ -41,7 +42,8 @@ export function resolveMime(file: { name: string; type: string }): string | null
   if (!byExt) return null;
   // Se il browser dichiara un tipo diverso da quello atteso per l'estensione, rifiutiamo
   if (file.type && file.type !== byExt && !(byExt === 'text/csv' && file.type === 'application/vnd.ms-excel')
-      && !(byExt === 'application/zip' && file.type === 'application/x-zip-compressed')) {
+      && !(byExt === 'application/zip' && file.type === 'application/x-zip-compressed')
+      && !(byExt === 'application/epub+zip' && ['application/octet-stream', 'application/x-zip-compressed', 'application/zip'].includes(file.type))) {
     return null;
   }
   return byExt;
@@ -74,8 +76,9 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
 }
 
-export function isPreviewable(mime: string): 'pdf' | 'image' | null {
+export function isPreviewable(mime: string): 'pdf' | 'image' | 'epub' | null {
   if (mime === 'application/pdf') return 'pdf';
+  if (mime === 'application/epub+zip') return 'epub';
   if (['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(mime)) return 'image';
   return null;
 }

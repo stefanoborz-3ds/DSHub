@@ -71,7 +71,7 @@ export function FileRow({ file, canDelete, onPreview, compact }: { file: ClassFi
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {previewable && (
-          <Button variant="ghost" size="icon" onClick={() => onPreview(file)} aria-label={`Anteprima di ${file.name}`}>
+          <Button variant="ghost" size="icon" onClick={() => onPreview(file)} aria-label={`${file.mime_type === 'application/epub+zip' ? 'Leggi' : 'Anteprima di'} ${file.name}`}>
             <Eye className="size-4" />
           </Button>
         )}
