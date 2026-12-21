@@ -2,6 +2,7 @@ import {
   BarChart3,
   Bell,
   CalendarDays,
+  Flag,
   FolderOpen,
   History,
   LayoutDashboard,
@@ -34,6 +35,7 @@ export const MAIN_NAV: NavItem[] = [
   { to: '/materiali', label: 'Materiali', icon: FolderOpen },
   { to: '/chat', label: 'Chat', icon: MessageCircle },
   { to: '/classe', label: 'Classe', icon: Users },
+  { to: '/segnalazioni', label: 'Segnalazioni', icon: Flag },
 ];
 
 export const SECONDARY_NAV: NavItem[] = [

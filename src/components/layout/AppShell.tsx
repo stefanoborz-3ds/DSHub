@@ -6,6 +6,7 @@ import { useOnline } from '@/hooks/useOnline';
 import { useClassSettings } from '@/api/settings';
 import { useUnreadCount } from '@/api/notifications';
 import { useChatUnreadTotal } from '@/api/chat';
+import { useOpenReportsCount } from '@/api/feedback';
 import { useAnnouncements, useMyReads } from '@/api/announcements';
 import { can, ROLE_LABELS } from '@/lib/permissions';
 import { cn } from '@/lib/cn';
@@ -96,6 +97,7 @@ export function AppShell() {
   const { data: settings } = useClassSettings();
   const { data: unread = 0 } = useUnreadCount();
   const chatUnread = useChatUnreadTotal();
+  const { data: newReports = 0 } = useOpenReportsCount(can(profile, 'content.manage'));
   const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -131,7 +133,7 @@ export function AppShell() {
         <nav className="flex-1 space-y-6 overflow-y-auto px-3 pb-4" aria-label="Navigazione principale">
           <div className="space-y-0.5">
             {MAIN_NAV.map((item) => (
-              <SideLink key={item.to} item={item} badge={item.to === '/chat' ? chatUnread : undefined} />
+              <SideLink key={item.to} item={item} badge={item.to === '/chat' ? chatUnread : item.to === '/segnalazioni' ? newReports : undefined} />
             ))}
           </div>
           <div className="space-y-0.5">
@@ -284,6 +286,9 @@ export function AppShell() {
                     {item.label}
                     {item.to === '/chat' && chatUnread > 0 && (
                       <span className="absolute top-2 right-3 rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{chatUnread}</span>
+                    )}
+                    {item.to === '/segnalazioni' && newReports > 0 && (
+                      <span className="absolute top-2 right-3 rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{newReports}</span>
                     )}
                     {item.to === '/notifiche' && unread > 0 && (
                       <span className="absolute top-2 right-3 rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white">{unread}</span>

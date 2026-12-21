@@ -80,4 +80,29 @@ describe('suggerimenti e segnalazioni', () => {
     const logs = await asSuper((q) => q(`select actor_id from public.audit_logs where entity_type = 'feedback' and entity_id = $1`, [row.id]));
     expect(logs).toHaveLength(1);
   });
+
+  it('segnalazione: percorso completo di stato visibile all\'autore, con link alla sezione segnalazioni', async () => {
+    const solo = await createClass();
+    const [r] = await asUser(solo.student.id, (q) => create(q, 'report', 'Posto occupato'));
+    const staffNotes = await asUser(solo.rep.id, (q) => q<{ url: string }>(`select url from public.notifications where kind = 'feedback_new'`));
+    expect(staffNotes.map((n) => n.url)).toContain('/segnalazioni');
+
+    for (const status of ['in_review', 'accepted']) {
+      await asUser(solo.rep.id, (q) => q(`update public.feedback set status = $2, response = 'Preso in carico' where id = $1`, [r.id, status]));
+      const [seen] = await asUser(solo.student.id, (q) => q<{ status: string; response: string }>(`select status, response from public.feedback where id = $1`, [r.id]));
+      expect(seen).toEqual({ status, response: 'Preso in carico' });
+    }
+    const updates = await asUser(solo.student.id, (q) => q<{ url: string }>(`select url from public.notifications where kind = 'feedback_update'`));
+    expect(updates).toHaveLength(2);
+    expect(updates[0].url).toBe('/segnalazioni');
+    expect(await asUser(solo.student2.id, (q) => q(`select id from public.feedback where id = $1`, [r.id]))).toHaveLength(0);
+  });
+
+  it('i rappresentanti contano le segnalazioni nuove', async () => {
+    const solo = await createClass();
+    await asUser(solo.student.id, (q) => create(q, 'report', 'Nuova uno'));
+    await asUser(solo.student2.id, (q) => create(q, 'report', 'Nuova due'));
+    const [row] = await asUser(solo.rep.id, (q) => q<{ n: string }>(`select count(*) as n from public.feedback where kind = 'report' and status = 'new' and author_id in ($1, $2)`, [solo.student.id, solo.student2.id]));
+    expect(Number(row.n)).toBe(2);
+  });
 });

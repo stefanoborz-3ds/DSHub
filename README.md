@@ -23,6 +23,7 @@ comunicazioni, sondaggi e materiali didattici, con notifiche push/email e aggior
 | Classe e foto | Elenco dei compagni con foto profilo (bucket privato, immagini ridimensionate nel browser); rappresentanti e amministratori possono rimuovere una foto e bloccarne il caricamento, con registro attività |
 | Ricerca | Ricerca globale con filtri per tipo, materia e date |
 | Suggerimenti | Ogni utente invia suggerimenti dal Profilo e ne consulta stato e risposta; i rappresentanti li gestiscono |
+| Segnalazioni | Gli studenti segnalano ai rappresentanti situazioni in classe e ne seguono lo stato (Ricevuta, In esame, Risolta, Archiviata); i rappresentanti le leggono e rispondono |
 | Ruoli aggiuntivi | Moderatore chat, moderatore materiale e green manager, assegnabili e revocabili da rappresentanti e amministratori |
 | Chat | Chat di classe e chat private tra due persone, in tempo reale, con messaggi non letti e moderazione nella chat di classe |
 | Amministrazione | Approvazione utenti, ruoli, sospensioni, materie, impostazioni della classe, registro attività immutabile |
